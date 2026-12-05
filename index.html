@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Vendas Porsche</title>
+<meta name="description" content="Dashboard interativa com 100 vendas de uma base de estudo: receita por linha de modelo, por estado e por forma de pagamento.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --fundo: #f5f4f1;
+    --superficie: #ffffff;
+    --superficie-2: #efede8;
+    --texto: #17181b;
+    --texto-2: #5c5f66;
+    --borda: #e2dfd8;
+    --destaque: #a3112c;
+    --destaque-suave: #f4dde1;
+    --grafite: #3a3f47;
+    --ouro: #b4873a;
+    --serie-1: #a3112c;
+    --serie-2: #3a3f47;
+    --serie-3: #b4873a;
+    --serie-4: #6f7782;
+    --serie-5: #d0838f;
+    --serie-6: #a9aeb6;
+    --grade: #ebe8e2;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --fundo: #111214;
+      --superficie: #1a1c1f;
+      --superficie-2: #24272b;
+      --texto: #eceae6;
+      --texto-2: #a3a6ad;
+      --borda: #2f3237;
+      --destaque: #e0455f;
+      --destaque-suave: #3a1c22;
+      --grafite: #c9cdd3;
+      --ouro: #d6aa5c;
+      --serie-1: #e0455f;
+      --serie-2: #c9cdd3;
+      --serie-3: #d6aa5c;
+      --serie-4: #8d949e;
+      --serie-5: #f09aa8;
+      --serie-6: #5f656e;
+      --grade: #26292d;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --fundo: #111214;
+    --superficie: #1a1c1f;
+    --superficie-2: #24272b;
+    --texto: #eceae6;
+    --texto-2: #a3a6ad;
+    --borda: #2f3237;
+    --destaque: #e0455f;
+    --destaque-suave: #3a1c22;
+    --grafite: #c9cdd3;
+    --ouro: #d6aa5c;
+    --serie-1: #e0455f;
+    --serie-2: #c9cdd3;
+    --serie-3: #d6aa5c;
+    --serie-4: #8d949e;
+    --serie-5: #f09aa8;
+    --serie-6: #5f656e;
+    --grade: #26292d;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--fundo);
+    color: var(--texto);
+    font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .pagina { max-width: 1200px; margin: 0 auto; padding: 28px 16px 48px; }
+
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 20px; }
+  .sobretitulo { font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--destaque); font-weight: 600; margin: 0 0 6px; }
+  h1 { font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: clamp(1.6rem, 3.4vw, 2.3rem); line-height: 1.15; margin: 0; letter-spacing: -.01em; }
+  .subtitulo { color: var(--texto-2); margin: 6px 0 0; max-width: 62ch; }
+  .selo { font-size: .75rem; color: var(--texto-2); border: 1px solid var(--borda); border-radius: 999px; padding: 4px 12px; white-space: nowrap; }
+
+  .filtros {
+    position: sticky; top: 0; z-index: 5;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto; gap: 10px; align-items: end;
+    background: color-mix(in srgb, var(--fundo) 92%, transparent);
+    backdrop-filter: blur(6px);
+    padding: 12px 0; margin-bottom: 18px; border-bottom: 1px solid var(--borda);
+  }
+  .filtro label { display: block; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--texto-2); font-weight: 600; margin-bottom: 4px; }
+  .filtro select {
+    width: 100%; font: inherit; font-size: .9rem; color: var(--texto);
+    background: var(--superficie); border: 1px solid var(--borda); border-radius: 10px; padding: 8px 10px;
+  }
+  .filtro select.ativo { border-color: var(--destaque); box-shadow: 0 0 0 1px var(--destaque); }
+  #limpar {
+    font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--borda); background: var(--superficie); color: var(--texto); border-radius: 10px; padding: 8px 14px;
+  }
+  #limpar:hover { border-color: var(--destaque); color: var(--destaque); }
+
+  .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kpi { background: var(--superficie); border: 1px solid var(--borda); border-radius: 14px; padding: 14px 16px; }
+  .kpi span { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--texto-2); font-weight: 600; }
+  .kpi strong { display: block; font-family: Manrope, Inter, sans-serif; font-size: 1.6rem; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi small { color: var(--texto-2); font-size: .8rem; }
+  .kpi.principal strong { color: var(--destaque); }
+
+  .perguntas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .cartao { background: var(--superficie); border: 1px solid var(--borda); border-radius: 16px; padding: 18px; min-width: 0; }
+  .cartao.largo { grid-column: 1 / -1; }
+  .numero { font-size: .72rem; font-weight: 700; color: var(--destaque); letter-spacing: .1em; text-transform: uppercase; }
+  .cartao h2 { font-family: Manrope, Inter, sans-serif; font-size: 1.15rem; margin: 4px 0 2px; }
+  .porque { color: var(--texto-2); font-size: .85rem; margin: 0 0 10px; }
+  .grafico { position: relative; height: 290px; }
+  .cartao.largo .grafico { height: 260px; }
+  .resposta { margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid var(--destaque); background: var(--destaque-suave); border-radius: 0 10px 10px 0; font-size: .9rem; }
+  .dica { font-size: .75rem; color: var(--texto-2); margin-top: 6px; }
+
+  .tabela-cartao { margin-top: 14px; }
+  .tabela-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .rolagem { overflow: auto; max-height: 380px; margin-top: 8px; border: 1px solid var(--borda); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--borda); white-space: nowrap; }
+  th { position: sticky; top: 0; background: var(--superficie-2); font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--texto-2); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .situacao { font-size: .75rem; padding: 2px 8px; border-radius: 999px; background: var(--superficie-2); }
+  .situacao.Entregue { background: color-mix(in srgb, #2e7d4f 18%, transparent); }
+  .situacao.Cancelada { background: var(--destaque-suave); color: var(--destaque); }
+
+  .qualidade { margin-top: 14px; font-size: .85rem; color: var(--texto-2); }
+  footer { margin-top: 26px; font-size: .78rem; color: var(--texto-2); }
+  .vazio { padding: 24px; text-align: center; color: var(--texto-2); }
+
+  @media (max-width: 960px) {
+    .filtros { grid-template-columns: repeat(3, minmax(0, 1fr)); position: static; }
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpis .kpi:first-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 700px) {
+    .perguntas { grid-template-columns: 1fr; }
+    .filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #limpar { grid-column: 1 / -1; }
+    .kpi strong { font-size: 1.3rem; }
+    .grafico { height: 260px; }
+  }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <header>
+    <div>
+      <p class="sobretitulo">Vendas Porsche · base de estudo</p>
+      <h1>Onde está a receita das vendas</h1>
+      <p class="subtitulo">Três perguntas de negócio sobre 100 vendas: o que vende, onde vende e como o cliente paga. Use os filtros ou clique nos gráficos para recortar os dados.</p>
+    </div>
+    <span class="selo">Dados fictícios do curso · valores em US$</span>
+  </header>
+
+  <section class="filtros" aria-label="Filtros">
+    <div class="filtro"><label for="f-linha">Linha</label><select id="f-linha" data-campo="linha"></select></div>
+    <div class="filtro"><label for="f-estado">Estado</label><select id="f-estado" data-campo="estado"></select></div>
+    <div class="filtro"><label for="f-ano">Ano-modelo</label><select id="f-ano" data-campo="ano_modelo"></select></div>
+    <div class="filtro"><label for="f-pagamento">Pagamento</label><select id="f-pagamento" data-campo="pagamento"></select></div>
+    <div class="filtro"><label for="f-situacao">Situação</label><select id="f-situacao" data-campo="situacao"></select></div>
+    <button id="limpar" type="button">Limpar filtros</button>
+  </section>
+
+  <section class="kpis" aria-label="Indicadores">
+    <div class="kpi principal"><span>Receita</span><strong id="k-receita">–</strong><small id="k-receita-sub"></small></div>
+    <div class="kpi"><span>Vendas</span><strong id="k-vendas">–</strong><small id="k-vendas-sub"></small></div>
+    <div class="kpi"><span>Ticket médio</span><strong id="k-ticket">–</strong><small id="k-ticket-sub"></small></div>
+    <div class="kpi"><span>Receita entregue</span><strong id="k-entregue">–</strong><small id="k-entregue-sub"></small></div>
+    <div class="kpi"><span>Canceladas</span><strong id="k-cancel">–</strong><small id="k-cancel-sub"></small></div>
+  </section>
+
+  <section class="perguntas">
+    <article class="cartao largo">
+      <div class="numero">Pergunta 1</div>
+      <h2>Quais linhas de modelo trazem mais receita, e com que ticket médio?</h2>
+      <p class="porque">Mostra onde está o dinheiro: uma linha pode vender pouco e faturar muito.</p>
+      <div class="grafico"><canvas id="g-linha" aria-label="Receita por linha de modelo"></canvas></div>
+      <p class="resposta" id="r-linha"></p>
+      <p class="dica">Clique numa barra para filtrar pela linha.</p>
+    </article>
+
+    <article class="cartao">
+      <div class="numero">Pergunta 2</div>
+      <h2>Em quais estados a receita se concentra?</h2>
+      <p class="porque">Indica onde reforçar estoque, equipe e marketing.</p>
+      <div class="grafico"><canvas id="g-estado" aria-label="Receita por estado"></canvas></div>
+      <p class="resposta" id="r-estado"></p>
+      <p class="dica">Os 10 estados com maior receita. Clique para filtrar.</p>
+    </article>
+
+    <article class="cartao">
+      <div class="numero">Pergunta 3</div>
+      <h2>Como os clientes pagam, e quanto depende de crédito?</h2>
+      <p class="porque">Financiamento e leasing dependem de juros e aprovação: é receita mais sensível ao crédito.</p>
+      <div class="grafico"><canvas id="g-pagamento" aria-label="Receita por forma de pagamento"></canvas></div>
+      <p class="resposta" id="r-pagamento"></p>
+      <p class="dica">Clique numa fatia para filtrar pela forma de pagamento.</p>
+    </article>
+  </section>
+
+  <section class="cartao tabela-cartao" aria-label="Vendas filtradas">
+    <div class="tabela-topo">
+      <h2 style="margin:0;font-family:Manrope,Inter,sans-serif;font-size:1.05rem">Vendas no recorte atual</h2>
+      <span class="dica" id="t-contagem"></span>
+    </div>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>ID</th><th>Modelo</th><th>Ano</th><th>Cidade / UF</th><th>Pagamento</th><th>Status</th><th class="num">Preço</th></tr></thead>
+        <tbody id="t-corpo"></tbody>
+      </table>
+    </div>
+    <p class="qualidade" id="qualidade"></p>
+  </section>
+
+  <footer>
+    Base de 100 vendas fictícias do curso "Criando Agentes de Tratamento de Dados" (DIO), já sanitizada. Sem dados de clientes ou vendedores.
+    Projeto de estudo, sem relação oficial com a Porsche.
+  </footer>
+</div>
+
+<script>
+const DADOS = /*DADOS_INICIO*/[{"id":6,"data":null,"modelo":"718 Cayman","ano_modelo":2022,"preco":79500.0,"milhas":9800,"pagamento":"Cartão de crédito","cidade":"Boston","estado":"MA","status":"Entregue","linha":"718","credito":false,"situacao":"Entregue"},{"id":7,"data":"2024-03-14","modelo":"911 Turbo S","ano_modelo":2024,"preco":235000.0,"milhas":1200,"pagamento":"Transferência bancária (wire)","cidade":"Seattle","estado":"WA","status":"Entregue","linha":"911","credito":false,"situacao":"Entregue"},{"id":8,"data":"2024-04-18","modelo":"Cayenne Coupe","ano_modelo":2023,"preco":112750.0,"milhas":6400,"pagamento":"Financiamento","cidade":"Austin","estado":"TX","status":"Em trânsito","linha":"Cayenne","credito":true,"situacao":"Em andamento"},{"id":9,"data":null,"modelo":"Macan S","ano_modelo":2021,"preco":68900.0,"milhas":28,"pagamento":"Dinheiro","cidade":"Denver","estado":"CO","status":"Pendente","linha":"Macan","credito":false,"situacao":"Em andamento"},{"id":10,"data":"2024-05-22","modelo":"Taycan 4S","ano_modelo":2024,"preco":121000.0,"milhas":0,"pagamento":"Transferência bancária","cidade":"Los Angeles","estado":"CA","status":"Entregue","linha":"Taycan","credito":false,"situacao":"Entregue"},{"id":11,"data":"2024-08-06","modelo":"Panamera 4","ano_modelo":2023,"preco":104500.0,"milhas":14500,"pagamento":"Cartão de crédito","cidade":"Miami","estado":"FL","status":"Cancelada","linha":"Panamera","credito":false,"situacao":"Cancelada"},{"id":12,"data":"2024-07-11","modelo":"911 Carrera S","ano_modelo":2020,"preco":96300.0,"milhas":41000,"pagamento":"Leasing","cidade":"New York","estado":"NY","status":"Entregue","linha":"911","credito":true,"situacao":"Entregue"},{"id":13,"data":null,"modelo":"Cayenne E-Hybrid","ano_modelo":2022,"preco":89750.0,"milhas":11744,"pagamento":"Transferência bancária (wire)","cidade":"San Diego","estado":"CA","status":"Aguardando aprovação","linha":"Cayenne","credito":false,"situacao":"Em andamento"},{"id":14,"data":"2024-08-19","modelo":"718 Boxster","ano_modelo":2021,"preco":73500.0,"milhas":22300,"pagamento":"Cartão de débito","cidade":"Chicago","estado":"IL","status":"Enviada","linha":"718","credito":false,"situacao":"Em andamento"},{"id":15,"data":"2024-09-02","modelo":"Macan GTS","ano_modelo":2024,"preco":95000.0,"milhas":3500,"pagamento":"Financiamento","cidade":"Phoenix","estado":"AZ","status":"Em trânsito","linha":"Macan","credito":true,"situacao":"Em andamento"},{"id":16,"data":"2024-09-17","modelo":"Taycan Turbo","ano_modelo":2023,"preco":153200.5,"milhas":11,"pagamento":"Transferência ACH","cidade":"Dallas","estado":"TX","status":"Entregue","linha":"Taycan","credito":false,"situacao":"Entregue"},{"id":17,"data":null,"modelo":"911 GT3","ano_modelo":2024,"preco":241000.0,"milhas":750,"pagamento":"Transferência bancária (wire)","cidade":"Las Vegas","estado":"NV","status":"Pendente","linha":"911","credito":false,"situacao":"Em andamento"},{"id":18,"data":"2024-05-11","modelo":"Panamera Turbo S","ano_modelo":2022,"preco":132000.0,"milhas":19250,"pagamento":"Dinheiro","cidade":"San Jose","estado":"CA","status":"Entregue","linha":"Panamera","credito":false,"situacao":"Entregue"},{"id":19,"data":"2024-12-12","modelo":"Cayenne Turbo GT","ano_modelo":2024,"preco":188000.0,"milhas":2100,"pagamento":"Criptomoeda","cidade":"Houston","estado":"TX","status":"Aguardando entrega","linha":"Cayenne","credito":false,"situacao":"Em andamento"},{"id":20,"data":"2024-12-25","modelo":"911 Carrera Cabriolet","ano_modelo":2023,"preco":127800.0,"milhas":12000,"pagamento":"Cartão de crédito","cidade":"Atlanta","estado":"GA","status":"Entregue","linha":"911","credito":false,"situacao":"Entregue"},{"id":21,"data":"2025-01-06","modelo":"Macan","ano_modelo":2021,"preco":58900.0,"milhas":33700,"pagamento":"Transferência bancária","cidade":"Orlando","estado":"FL","status":"Pendente","linha":"Macan","credito":false,"situacao":"Em andamento"},{"id":22,"data":null,"modelo":"718 Spyder RS","ano_modelo":2024,"preco":164000.0,"milhas":900,"pagamento":"Financiamento","cidade":"Portland","estado":"OR","status":"Em trânsito","linha":"718","credito":true,"situacao":"Em andamento"},{"id":23,"data":"2025-02-14","modelo":"Taycan Cross Turismo","ano_modelo":2023,"preco":118500.0,"milhas":7800,"pagamento":"Transferência bancária (wire)","cidade":"Charlotte","estado":"NC","status":"Entregue","linha":"Taycan","credito":false,"situacao":"Entregue"},{"id":24,"data":null,"modelo":"Cayenne S","ano_modelo":2022,"preco":91300.0,"milhas":16000,"pagamento":"Cartão de crédito","cidade":"Nashville","estado":"TN","status":"Pendente","linha":"Cayenne","credito":false,"situacao":"Em andamento"},{"id":25,"data":"2025-03-21","modelo":"911 Targa 4S","ano_modelo":2024,"preco":158750.0,"milhas":2500,"pagamento":"Leasing","cidade":"Minneapolis","estado":"MN","status":"Entregue","linha":"911","credito":true,"situacao":"Entregue"},{"id":26,"data":"2025-03-28","modelo":"Panamera","ano_modelo":2020,"preco":72000.0,"milhas":49000,"pagamento":"Transferência bancária","cidade":"Philadelphia","estado":"PA","status":"Cancelada","linha":"Panamera","credito":false,"situacao":"Cancelada"},{"id":27,"data":"2025-04-09","modelo":"Macan Electric","ano_modelo":2025,"preco":86500.0,"milhas":0,"pagamento":"Transferência bancária (wire)","cidade":"San Antonio","estado":"TX","status":"Entregue","linha":"Macan","credito":false,"situacao":"Entregue"},{"id":28,"data":null,"modelo":"911 Dakar","ano_modelo":2024,"preco":270000.0,"milhas":1050,"pagamento":"Dinheiro","cidade":"Salt Lake City","estado":"UT","status":"Aguardando retirada","linha":"911","credito":false,"situacao":"Em andamento"},{"id":29,"data":"2025-05-12","modelo":"Taycan GTS","ano_modelo":2023,"preco":139000.0,"milhas":6250,"pagamento":"Financiamento","cidade":"Raleigh","estado":"NC","status":"Em trânsito","linha":"Taycan","credito":true,"situacao":"Em andamento"},{"id":30,"data":"2025-06-18","modelo":"Cayenne","ano_modelo":2021,"preco":76800.0,"milhas":38400,"pagamento":"Cartão de crédito","cidade":"Detroit","estado":"MI","status":"Entregue","linha":"Cayenne","credito":false,"situacao":"Entregue"},{"id":31,"data":null,"modelo":"718 Cayman GT4 RS","ano_modelo":2024,"preco":173600.0,"milhas":400,"pagamento":"Transferência bancária (wire)","cidade":"Columbus","estado":"OH","status":"Pendente","linha":"718","credito":false,"situacao":"Em andamento"},{"id":32,"data":"2025-07-07","modelo":"911 Carrera GTS","ano_modelo":2022,"preco":119900.0,"milhas":13600,"pagamento":"Dinheiro","cidade":"Indianapolis","estado":"IN","status":"Entregue","linha":"911","credito":false,"situacao":"Entregue"},{"id":33,"data":"2025-07-22","modelo":"Panamera 4 E-Hybrid","ano_modelo":2023,"preco":109250.0,"milhas":8900,"pagamento":"Leasing","cidade":"Fort Worth","estado":"TX","status":"Em trânsito","linha":"Panamera","credito":true,"situacao":"Em andamento"},{"id":34,"data":"2025-08-14","modelo":"Macan T","ano_modelo":2022,"preco":82000.0,"milhas":21750,"pagamento":"Transferência bancária (wire)","cidade":"Jacksonville","estado":"FL","status":"Entregue","linha":"Macan","credito":false,"situacao":"Entregue"},{"id":35,"data":"2025-09-01","modelo":"Taycan Turbo S","ano_modelo":2025,"preco":214000.0,"milhas":0,"pagamento":"Criptomoeda","cidade":"San Diego","estado":"CA","status":"Em análise","linha":"Taycan","credito":false,"situacao":"Em andamento"},{"id":36,"data":null,"modelo":"911 Carrera","ano_modelo":2024,"preco":124500.0,"milhas":4800,"pagamento":"Cartão de crédito","cidade":"Tampa","estado":"FL","status":"Entregue","linha":"911","credito":false,"situacao":"Entregue"},{"id":37,"data":"2025-09-18","modelo":"Cayenne S","ano_modelo":2023,"preco":98200.0,"milhas":12200,"pagamento":"Transferência bancária","cidade":"Sacramento","estado":"CA","status":"Pendente","linha":"Cayenne","credito":false,"situacao":"Em andamento"},{"id":38,"data":"2025-10-04","modelo":"Macan","ano_modelo":2022,"preco":67500.0,"milhas":24100,"pagamento":"Financiamento","cidade":"Cleveland","estado":"OH","status":"Entregue","linha":"Macan","credito":true,"situacao":"Entregue"},{"id":39,"data":"2025-10-12","modelo":"Taycan","ano_modelo":2025,"preco":116900.0,"milhas":0,"pagamento":"Transferência bancária (wire)","cidade":"Milwaukee","estado":"WI","status":"Em trânsito","linha":"Taycan","credito":false,"situacao":"Em andamento"},{"id":40,"data":"2025-10-29","modelo":"Panamera 4S","ano_modelo":2024,"preco":112000.0,"milhas":10,"pagamento":"Dinheiro","cidade":"Kansas City","estado":"MO","status":"Entregue","linha":"Panamera","credito":false,"situacao":"Entregue"},{"id":41,"data":"2025-02-11","modelo":"718 Boxster","ano_modelo":2021,"preco":74000.0,"milhas":31000,"pagamento":"Cartão de débito","cidade":"Omaha","estado":"NE","status":"Cancelada","linha":"718","credito":false,"situacao":"Cancelada"},{"id":42,"data":"2025-11-16","modelo":"911 Turbo","ano_modelo":2024,"preco":198300.0,"milhas":2400,"pagamento":"Transferência bancária (wire)","cidade":"Albuquerque","estado":"NM","status":"Aguardando entrega","linha":"911","credito":false,"situacao":"Em andamento"},{"id":43,"data":null,"modelo":"Cayenne Coupe","ano_modelo":2023,"preco":103750.0,"milhas":6773,"pagamento":"Transferência bancária (wire)","cidade":"Tucson","estado":"AZ","status":"Aguardando aprovação","linha":"Cayenne","credito":false,"situacao":"Em andamento"},{"id":44,"data":null,"modelo":"Macan GTS","ano_modelo":2024,"preco":93600.0,"milhas":5800,"pagamento":"Financiamento","cidade":"Fresno","estado":"CA","status":"Enviada","linha":"Macan","credito":true,"situacao":"Em andamento"},{"id":45,"data":"2025-12-07","modelo":"Taycan 4S","ano_modelo":2025,"preco":129000.0,"milhas":0,"pagamento":"Transferência ACH","cidade":"Virginia Beach","estado":"VA","status":"Em trânsito","linha":"Taycan","credito":false,"situacao":"Em andamento"},{"id":46,"data":"2025-12-22","modelo":"Panamera Turbo","ano_modelo":2022,"preco":136000.0,"milhas":18400,"pagamento":"Cartão de crédito","cidade":"Colorado Springs","estado":"CO","status":"Entregue","linha":"Panamera","credito":false,"situacao":"Entregue"},{"id":47,"data":null,"modelo":"911 GT3 RS","ano_modelo":2024,"preco":286500.0,"milhas":700,"pagamento":"Transferência bancária (wire)","cidade":"Arlington","estado":"TX","status":"Pendente","linha":"911","credito":false,"situacao":"Em andamento"},{"id":48,"data":"2026-01-08","modelo":"Cayenne E-Hybrid","ano_modelo":2023,"preco":92800.0,"milhas":15000,"pagamento":"Leasing","cidade":"Bakersfield","estado":"CA","status":"Entregue","linha":"Cayenne","credito":true,"situacao":"Entregue"},{"id":49,"data":"2026-01-15","modelo":"Macan T","ano_modelo":2022,"preco":72400.0,"milhas":19750,"pagamento":"Dinheiro","cidade":"Mesa","estado":"AZ","status":"Aguardando retirada","linha":"Macan","credito":false,"situacao":"Em andamento"},{"id":50,"data":"2026-01-28","modelo":"Taycan Turbo","ano_modelo":2025,"preco":158500.0,"milhas":3200,"pagamento":"Criptomoeda","cidade":"Atlanta","estado":"GA","status":"Entregue","linha":"Taycan","credito":false,"situacao":"Entregue"},{"id":51,"data":"2026-02-03","modelo":"718 Cayman","ano_modelo":2021,"preco":69900.0,"milhas":27600,"pagamento":"Transferência bancária","cidade":"Long Beach","estado":"CA","status":"Pendente","linha":"718","credito":false,"situacao":"Em andamento"},{"id":52,"data":null,"modelo":"911 Targa 4","ano_modelo":2024,"preco":141250.0,"milhas":2100,"pagamento":"Financiamento","cidade":"Oakland","estado":"CA","status":"Em trânsito","linha":"911","credito":true,"situacao":"Em andamento"},{"id":53,"data":"2026-02-19","modelo":"Panamera","ano_modelo":2020,"preco":71500.0,"milhas":52000,"pagamento":"Transferência bancária (wire)","cidade":"Tulsa","estado":"OK","status":"Entregue","linha":"Panamera","credito":false,"situacao":"Entregue"},{"id":54,"data":"2026-02-25","modelo":"Cayenne Turbo","ano_modelo":2023,"preco":146800.0,"milhas":11300,"pagamento":"Cartão de crédito","cidade":"Wichita","estado":"KS","status":"Pendente","linha":"Cayenne","credito":false,"situacao":"Em andamento"},{"id":55,"data":"2026-03-01","modelo":"Macan Electric","ano_modelo":2025,"preco":89700.0,"milhas":0,"pagamento":"Leasing","cidade":"New Orleans","estado":"LA","status":"Entregue","linha":"Macan","credito":true,"situacao":"Entregue"},{"id":56,"data":"2026-03-14","modelo":"911 Carrera S","ano_modelo":2022,"preco":104600.0,"milhas":15900,"pagamento":"Transferência bancária","cidade":"Honolulu","estado":"HI","status":"Cancelada","linha":"911","credito":false,"situacao":"Cancelada"},{"id":57,"data":null,"modelo":"Taycan GTS","ano_modelo":2024,"preco":142000.0,"milhas":6600,"pagamento":"Transferência bancária (wire)","cidade":"Anaheim","estado":"CA","status":"Entregue","linha":"Taycan","credito":false,"situacao":"Entregue"},{"id":58,"data":"2026-04-08","modelo":"Cayenne","ano_modelo":2021,"preco":78400.0,"milhas":40250,"pagamento":"Dinheiro","cidade":"Henderson","estado":"NV","status":"Em análise","linha":"Cayenne","credito":false,"situacao":"Em andamento"},{"id":59,"data":null,"modelo":"718 Spyder RS","ano_modelo":2025,"preco":169000.0,"milhas":850,"pagamento":"Financiamento","cidade":"Lexington","estado":"KY","status":"Em trânsito","linha":"718","credito":true,"situacao":"Em andamento"},{"id":60,"data":"2026-04-21","modelo":"911 Dakar","ano_modelo":2024,"preco":268900.0,"milhas":1400,"pagamento":"Cartão de crédito","cidade":"Riverside","estado":"CA","status":"Entregue","linha":"911","credito":false,"situacao":"Entregue"},{"id":61,"data":"2026-04-29","modelo":"Panamera 4","ano_modelo":2023,"preco":101300.0,"milhas":12700,"pagamento":"Transferência bancária (wire)","cidade":"Corpus Christi","estado":"TX","status":"Pendente","linha":"Panamera","credito":false,"situacao":"Em andamento"},{"id":62,"data":"2026-05-05","modelo":"Macan S","ano_modelo":2021,"preco":66750.0,"milhas":29800,"pagamento":"Dinheiro","cidade":"St. Louis","estado":"MO","status":"Entregue","linha":"Macan","credito":false,"situacao":"Entregue"},{"id":63,"data":"2026-05-14","modelo":"Taycan Cross Turismo","ano_modelo":2024,"preco":127900.0,"milhas":7500,"pagamento":"Leasing","cidade":"Pittsburgh","estado":"PA","status":"Em trânsito","linha":"Taycan","credito":true,"situacao":"Em andamento"},{"id":64,"data":"2026-05-23","modelo":"Cayenne Turbo GT","ano_modelo":2025,"preco":200000.0,"milhas":1950,"pagamento":"Transferência bancária (wire)","cidade":"Cincinnati","estado":"OH","status":"Entregue","linha":"Cayenne","credito":false,"situacao":"Entregue"},{"id":65,"data":"2026-06-02","modelo":"911 Carrera Cabriolet","ano_modelo":2023,"preco":132000.0,"milhas":8800,"pagamento":"Criptomoeda","cidade":"Anchorage","estado":"AK","status":"Em análise","linha":"911","credito":false,"situacao":"Em andamento"},{"id":66,"data":"2026-06-15","modelo":"718 Cayman GT4 RS","ano_modelo":2024,"preco":176400.0,"milhas":600,"pagamento":"Cartão de crédito","cidade":"Plano","estado":"TX","status":"Entregue","linha":"718","credito":false,"situacao":"Entregue"},{"id":67,"data":null,"modelo":"Panamera 4 E-Hybrid","ano_modelo":2022,"preco":108500.0,"milhas":16200,"pagamento":"Transferência bancária","cidade":"Newark","estado":"NJ","status":"Cancelada","linha":"Panamera","credito":false,"situacao":"Cancelada"},{"id":68,"data":"2026-07-07","modelo":"Macan","ano_modelo":2021,"preco":59000.0,"milhas":36000,"pagamento":"Financiamento","cidade":"Greensboro","estado":"NC","status":"Aguardando entrega","linha":"Macan","credito":true,"situacao":"Em andamento"},{"id":69,"data":"2026-07-20","modelo":"Taycan Turbo S","ano_modelo":2025,"preco":218000.0,"milhas":0,"pagamento":"Transferência bancária (wire)","cidade":"Lincoln","estado":"NE","status":"Pendente","linha":"Taycan","credito":false,"situacao":"Em andamento"},{"id":70,"data":null,"modelo":"Cayenne S","ano_modelo":2024,"preco":99950.0,"milhas":5300,"pagamento":"Cartão de débito","cidade":"Jersey City","estado":"NJ","status":"Entregue","linha":"Cayenne","credito":false,"situacao":"Entregue"},{"id":71,"data":"2026-04-08","modelo":"911 Carrera GTS","ano_modelo":2024,"preco":121750.0,"milhas":5872,"pagamento":"Cartão de crédito","cidade":"Chandler","estado":"AZ","status":"Entregue","linha":"911","credito":false,"situacao":"Entregue"},{"id":72,"data":"2026-08-18","modelo":"718 Boxster GTS","ano_modelo":2023,"preco":91500.0,"milhas":13300,"pagamento":"Leasing","cidade":"Reno","estado":"NV","status":"Enviada","linha":"718","credito":true,"situacao":"Em andamento"},{"id":73,"data":"2026-08-31","modelo":"Panamera Turbo S","ano_modelo":2022,"preco":134000.0,"milhas":20100,"pagamento":"Transferência bancária (wire)","cidade":"Buffalo","estado":"NY","status":"Em trânsito","linha":"Panamera","credito":false,"situacao":"Em andamento"},{"id":74,"data":"2026-09-09","modelo":"Macan GTS","ano_modelo":2024,"preco":96800.0,"milhas":0,"pagamento":"Transferência ACH","cidade":"Durham","estado":"NC","status":"Entregue","linha":"Macan","credito":false,"situacao":"Entregue"},{"id":75,"data":"2026-09-17","modelo":"Taycan 4S","ano_modelo":2025,"preco":131600.0,"milhas":2900,"pagamento":"Transferência bancária (wire)","cidade":"Laredo","estado":"TX","status":"Aguardando aprovação","linha":"Taycan","credito":false,"situacao":"Em andamento"},{"id":76,"data":"2026-09-28","modelo":"Cayenne E-Hybrid","ano_modelo":2023,"preco":94300.0,"milhas":13100,"pagamento":"Dinheiro","cidade":"Madison","estado":"WI","status":"Entregue","linha":"Cayenne","credito":false,"situacao":"Entregue"},{"id":77,"data":"2026-10-06","modelo":"911 Turbo S","ano_modelo":2025,"preco":242000.0,"milhas":1100,"pagamento":"Criptomoeda","cidade":"Lubbock","estado":"TX","status":"Aguardando retirada","linha":"911","credito":false,"situacao":"Em andamento"},{"id":78,"data":"2026-10-16","modelo":"718 Cayman S","ano_modelo":2022,"preco":82750.0,"milhas":22500,"pagamento":"Cartão de crédito","cidade":"Toledo","estado":"OH","status":"Cancelada","linha":"718","credito":false,"situacao":"Cancelada"},{"id":79,"data":"2026-10-29","modelo":"Macan Electric","ano_modelo":2026,"preco":91300.0,"milhas":0,"pagamento":"Transferência bancária (wire)","cidade":"Irvine","estado":"CA","status":"Entregue","linha":"Macan","credito":false,"situacao":"Entregue"},{"id":80,"data":"2026-11-03","modelo":"Panamera","ano_modelo":2021,"preco":79900.0,"milhas":44800,"pagamento":"Financiamento","cidade":"Garland","estado":"TX","status":"Pendente","linha":"Panamera","credito":true,"situacao":"Em andamento"},{"id":81,"data":null,"modelo":"Cayenne Coupe","ano_modelo":2024,"preco":111000.0,"milhas":6700,"pagamento":"Transferência bancária","cidade":"Irving","estado":"TX","status":"Em trânsito","linha":"Cayenne","credito":false,"situacao":"Em andamento"},{"id":82,"data":"2026-12-11","modelo":"911 Targa 4S","ano_modelo":2023,"preco":156500.0,"milhas":4200,"pagamento":"Dinheiro","cidade":"Chesapeake","estado":"VA","status":"Entregue","linha":"911","credito":false,"situacao":"Entregue"},{"id":83,"data":"2026-12-24","modelo":"Taycan","ano_modelo":2025,"preco":119900.0,"milhas":1250,"pagamento":"Leasing","cidade":"Scottsdale","estado":"AZ","status":"Pendente","linha":"Taycan","credito":true,"situacao":"Em andamento"},{"id":84,"data":null,"modelo":"Macan T","ano_modelo":2022,"preco":73200.0,"milhas":18600,"pagamento":"Transferência bancária (wire)","cidade":"Norfolk","estado":"VA","status":"Entregue","linha":"Macan","credito":false,"situacao":"Entregue"},{"id":85,"data":"2026-12-28","modelo":"911 GT3","ano_modelo":2024,"preco":224000.0,"milhas":3000,"pagamento":"Transferência bancária (wire)","cidade":"Boise","estado":"ID","status":"Aguardando entrega","linha":"911","credito":false,"situacao":"Em andamento"},{"id":86,"data":"2027-01-15","modelo":"911 Carrera","ano_modelo":2024,"preco":126900.0,"milhas":7200,"pagamento":"Cartão de crédito","cidade":"Orlando","estado":"FL","status":"Entregue","linha":"911","credito":false,"situacao":"Entregue"},{"id":87,"data":"2027-01-29","modelo":"Cayenne","ano_modelo":2023,"preco":84500.0,"milhas":21400,"pagamento":"Transferência bancária","cidade":"San Jose","estado":"CA","status":"Pendente","linha":"Cayenne","credito":false,"situacao":"Em andamento"},{"id":88,"data":"2027-02-11","modelo":"Macan S","ano_modelo":2022,"preco":69800.0,"milhas":26300,"pagamento":"Financiamento","cidade":"Tampa","estado":"FL","status":"Entregue","linha":"Macan","credito":true,"situacao":"Entregue"},{"id":89,"data":null,"modelo":"Taycan 4S","ano_modelo":2025,"preco":132700.0,"milhas":0,"pagamento":"Transferência bancária (wire)","cidade":"Denver","estado":"CO","status":"Em trânsito","linha":"Taycan","credito":false,"situacao":"Em andamento"},{"id":90,"data":"2027-03-05","modelo":"Panamera","ano_modelo":2021,"preco":81000.0,"milhas":42,"pagamento":"Dinheiro","cidade":"Austin","estado":"TX","status":"Entregue","linha":"Panamera","credito":false,"situacao":"Entregue"},{"id":91,"data":"2027-03-18","modelo":"718 Cayman","ano_modelo":2023,"preco":78900.0,"milhas":17500,"pagamento":"Cartão de débito","cidade":"Seattle","estado":"WA","status":"Cancelada","linha":"718","credito":false,"situacao":"Cancelada"},{"id":92,"data":"2027-04-02","modelo":"911 Turbo S","ano_modelo":2026,"preco":249300.0,"milhas":900,"pagamento":"Transferência bancária (wire)","cidade":"Boston","estado":"MA","status":"Aguardando entrega","linha":"911","credito":false,"situacao":"Em andamento"},{"id":93,"data":null,"modelo":"Cayenne Coupe","ano_modelo":2024,"preco":108750.0,"milhas":5530,"pagamento":"Transferência bancária (wire)","cidade":"Phoenix","estado":"AZ","status":"Aguardando aprovação","linha":"Cayenne","credito":false,"situacao":"Em andamento"},{"id":94,"data":null,"modelo":"Macan Electric","ano_modelo":2026,"preco":92600.0,"milhas":0,"pagamento":"Financiamento","cidade":"Chicago","estado":"IL","status":"Enviada","linha":"Macan","credito":true,"situacao":"Em andamento"},{"id":95,"data":"2027-05-12","modelo":"Taycan Turbo","ano_modelo":2025,"preco":164000.0,"milhas":0,"pagamento":"Transferência ACH","cidade":"Dallas","estado":"TX","status":"Em trânsito","linha":"Taycan","credito":false,"situacao":"Em andamento"},{"id":96,"data":"2027-05-27","modelo":"Panamera 4S","ano_modelo":2024,"preco":119000.0,"milhas":13400,"pagamento":"Cartão de crédito","cidade":"San Francisco","estado":"CA","status":"Entregue","linha":"Panamera","credito":false,"situacao":"Entregue"},{"id":97,"data":null,"modelo":"911 GT3","ano_modelo":2026,"preco":232500.0,"milhas":1700,"pagamento":"Transferência bancária (wire)","cidade":"Las Vegas","estado":"NV","status":"Pendente","linha":"911","credito":false,"situacao":"Em andamento"},{"id":98,"data":"2027-06-18","modelo":"Cayenne E-Hybrid","ano_modelo":2023,"preco":96800.0,"milhas":14000,"pagamento":"Leasing","cidade":"Charlotte","estado":"NC","status":"Entregue","linha":"Cayenne","credito":true,"situacao":"Entregue"},{"id":99,"data":"2027-07-03","modelo":"Macan T","ano_modelo":2022,"preco":74400.0,"milhas":20750,"pagamento":"Dinheiro","cidade":"Mesa","estado":"AZ","status":"Aguardando retirada","linha":"Macan","credito":false,"situacao":"Em andamento"},{"id":100,"data":"2027-07-22","modelo":"Taycan GTS","ano_modelo":2025,"preco":148500.0,"milhas":5200,"pagamento":"Criptomoeda","cidade":"Atlanta","estado":"GA","status":"Entregue","linha":"Taycan","credito":false,"situacao":"Entregue"},{"id":101,"data":"2027-08-08","modelo":"718 Boxster","ano_modelo":2021,"preco":71900.0,"milhas":29600,"pagamento":"Transferência bancária","cidade":"Long Beach","estado":"CA","status":"Pendente","linha":"718","credito":false,"situacao":"Em andamento"},{"id":102,"data":null,"modelo":"911 Targa 4","ano_modelo":2024,"preco":143250.0,"milhas":3100,"pagamento":"Financiamento","cidade":"Oakland","estado":"CA","status":"Em trânsito","linha":"911","credito":true,"situacao":"Em andamento"},{"id":103,"data":"2027-09-19","modelo":"Panamera Turbo","ano_modelo":2020,"preco":137500.0,"milhas":48000,"pagamento":"Transferência bancária (wire)","cidade":"Tulsa","estado":"OK","status":"Entregue","linha":"Panamera","credito":false,"situacao":"Entregue"},{"id":104,"data":"2027-09-25","modelo":"Cayenne Turbo GT","ano_modelo":2025,"preco":204800.0,"milhas":3300,"pagamento":"Cartão de crédito","cidade":"Wichita","estado":"KS","status":"Pendente","linha":"Cayenne","credito":false,"situacao":"Em andamento"},{"id":105,"data":"2027-10-01","modelo":"911 Dakar","ano_modelo":2024,"preco":271700.0,"milhas":1050,"pagamento":"Leasing","cidade":"New Orleans","estado":"LA","status":"Entregue","linha":"911","credito":true,"situacao":"Entregue"}]/*DADOS_FIM*/;
+
+const usd = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const usdCurto = (v) => v >= 1e6 ? `US$ ${(v / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} mi`
+  : v >= 1e3 ? `US$ ${Math.round(v / 1e3).toLocaleString("pt-BR")} mil` : usd.format(v);
+const pct = (v) => `${(v * 100).toLocaleString("pt-BR", { maximumFractionDigits: 0 })}%`;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const cor = (nome) => getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
+const soma = (lista) => lista.reduce((s, v) => s + v.preco, 0);
+
+const filtros = { linha: "", estado: "", ano_modelo: "", pagamento: "", situacao: "" };
+const selects = [...document.querySelectorAll(".filtro select")];
+
+function preencherFiltros() {
+  selects.forEach((sel) => {
+    const campo = sel.dataset.campo;
+    const valores = [...new Set(DADOS.map((d) => d[campo]))].sort((a, b) =>
+      typeof a === "number" ? b - a : String(a).localeCompare(String(b), "pt-BR"));
+    sel.innerHTML = `<option value="">Todos</option>` + valores.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+    sel.addEventListener("change", () => { filtros[campo] = sel.value; atualizar(); });
+  });
+  document.getElementById("limpar").addEventListener("click", () => {
+    Object.keys(filtros).forEach((k) => (filtros[k] = ""));
+    atualizar();
+  });
+}
+
+function filtrar() {
+  return DADOS.filter((d) => Object.entries(filtros).every(([k, v]) => v === "" || String(d[k]) === v));
+}
+
+function agrupar(lista, campo) {
+  const mapa = new Map();
+  lista.forEach((d) => {
+    const g = mapa.get(d[campo]) || { chave: d[campo], receita: 0, vendas: 0 };
+    g.receita += d.preco;
+    g.vendas += 1;
+    mapa.set(d[campo], g);
+  });
+  return [...mapa.values()].sort((a, b) => b.receita - a.receita);
+}
+
+function alternarFiltro(campo, valor) {
+  filtros[campo] = filtros[campo] === String(valor) ? "" : String(valor);
+  atualizar();
+}
+
+Chart.defaults.font.family = "Inter, system-ui, sans-serif";
+Chart.defaults.font.size = 12;
+Chart.defaults.animation.duration = 350;
+
+function eixos(formatoValor, horizontal) {
+  const valor = { grid: { color: cor("--grade") }, border: { display: false }, ticks: { color: cor("--texto-2"), callback: (v) => formatoValor(v) } };
+  const categoria = { grid: { display: false }, border: { display: false }, ticks: { color: cor("--texto") } };
+  return horizontal ? { x: valor, y: categoria } : { x: categoria, y: valor };
+}
+
+const graficos = {};
+
+function graficoBarras(id, horizontal, campoFiltro) {
+  return new Chart(document.getElementById(id), {
+    type: "bar",
+    data: { labels: [], datasets: [{ data: [], borderRadius: 6, maxBarThickness: horizontal ? 34 : 42 }] },
+    options: {
+      indexAxis: horizontal ? "y" : "x",
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (c) => {
+          const g = c.chart.$grupos[c.dataIndex];
+          return [` Receita: ${usd.format(g.receita)}`, ` Vendas: ${g.vendas}`, ` Ticket médio: ${usd.format(g.receita / g.vendas)}`];
+        } } },
+      },
+      scales: eixos(usdCurto, horizontal),
+      onClick: (_, el, chart) => { if (el.length) alternarFiltro(campoFiltro, chart.$grupos[el[0].index].chave); },
+      onHover: (e, el) => { e.native.target.style.cursor = el.length ? "pointer" : "default"; },
+    },
+  });
+}
+
+function graficoRosca(id, campoFiltro) {
+  return new Chart(document.getElementById(id), {
+    type: "doughnut",
+    data: { labels: [], datasets: [{ data: [], borderWidth: 2 }] },
+    options: {
+      maintainAspectRatio: false,
+      cutout: "58%",
+      plugins: {
+        legend: { position: "right", labels: { color: cor("--texto"), boxWidth: 12, boxHeight: 12, padding: 10, font: { size: 11 } } },
+        tooltip: { callbacks: { label: (c) => {
+          const g = c.chart.$grupos[c.dataIndex];
+          const total = c.chart.$grupos.reduce((s, x) => s + x.receita, 0);
+          return [` ${g.chave}: ${usd.format(g.receita)} (${pct(g.receita / total)})`, ` Vendas: ${g.vendas}`];
+        } } },
+      },
+      onClick: (_, el, chart) => { if (el.length) alternarFiltro(campoFiltro, chart.$grupos[el[0].index].chave); },
+      onHover: (e, el) => { e.native.target.style.cursor = el.length ? "pointer" : "default"; },
+    },
+  });
+}
+
+function pintar(chart, grupos, campo, paleta) {
+  chart.$grupos = grupos;
+  chart.data.labels = grupos.map((g) => g.chave);
+  chart.data.datasets[0].data = grupos.map((g) => g.receita);
+  chart.data.datasets[0].backgroundColor = grupos.map((g, i) =>
+    filtros[campo] && filtros[campo] !== String(g.chave) ? cor("--borda") : paleta(i, g));
+  chart.data.datasets[0].borderColor = cor("--superficie");
+  chart.update();
+}
+
+function atualizar() {
+  selects.forEach((sel) => { sel.value = filtros[sel.dataset.campo]; sel.classList.toggle("ativo", sel.value !== ""); });
+  const lista = filtrar();
+  const receita = soma(lista);
+  const total = soma(DADOS);
+
+  // indicadores de topo
+  const entregues = lista.filter((d) => d.situacao === "Entregue");
+  const canceladas = lista.filter((d) => d.situacao === "Cancelada");
+  document.getElementById("k-receita").textContent = usdCurto(receita);
+  document.getElementById("k-receita-sub").textContent = lista.length === DADOS.length ? "todas as vendas" : `${pct(receita / total)} do total`;
+  document.getElementById("k-vendas").textContent = lista.length;
+  document.getElementById("k-vendas-sub").textContent = `de ${DADOS.length} vendas`;
+  document.getElementById("k-ticket").textContent = lista.length ? usdCurto(receita / lista.length) : "–";
+  document.getElementById("k-ticket-sub").textContent = "receita ÷ vendas";
+  document.getElementById("k-entregue").textContent = receita ? pct(soma(entregues) / receita) : "–";
+  document.getElementById("k-entregue-sub").textContent = `${entregues.length} vendas já entregues`;
+  document.getElementById("k-cancel").textContent = canceladas.length;
+  document.getElementById("k-cancel-sub").textContent = canceladas.length ? `${usdCurto(soma(canceladas))} que não entra no caixa` : "nenhuma no recorte";
+
+  const semDados = "Nenhuma venda neste recorte. Limpe algum filtro.";
+
+  // Pergunta 1: linhas
+  const porLinha = agrupar(lista, "linha");
+  pintar(graficos.linha, porLinha, "linha", (i) => (i === 0 ? cor("--serie-1") : cor("--serie-2")));
+  if (porLinha.length) {
+    const lider = porLinha[0];
+    const maiorTicket = [...porLinha].sort((a, b) => b.receita / b.vendas - a.receita / a.vendas)[0];
+    document.getElementById("r-linha").innerHTML =
+      `<b>${esc(lider.chave)}</b> lidera com <b>${pct(lider.receita / receita)}</b> da receita (${lider.vendas} vendas). ` +
+      `O maior ticket médio é da linha <b>${esc(maiorTicket.chave)}</b>: ${usd.format(maiorTicket.receita / maiorTicket.vendas)} por carro.`;
+  } else document.getElementById("r-linha").textContent = semDados;
+
+  // Pergunta 2: estados (top 10)
+  const porEstado = agrupar(lista, "estado").slice(0, 10);
+  pintar(graficos.estado, porEstado, "estado", (i) => (i < 3 ? cor("--serie-1") : cor("--serie-4")));
+  if (porEstado.length) {
+    const top3 = porEstado.slice(0, 3);
+    const nEstados = new Set(lista.map((d) => d.estado)).size;
+    document.getElementById("r-estado").innerHTML =
+      `Os ${top3.length} primeiros (<b>${top3.map((g) => esc(g.chave)).join(", ")}</b>) somam <b>${pct(top3.reduce((s, g) => s + g.receita, 0) / receita)}</b> da receita, ` +
+      `entre ${nEstados} ${nEstados === 1 ? "estado" : "estados"} com vendas.`;
+  } else document.getElementById("r-estado").textContent = semDados;
+
+  // Pergunta 3: pagamento
+  const porPagamento = agrupar(lista, "pagamento");
+  const paleta = ["--serie-1", "--serie-2", "--serie-3", "--serie-4", "--serie-5", "--serie-6"];
+  pintar(graficos.pagamento, porPagamento, "pagamento", (i, g) =>
+    (g.chave === "Financiamento" || g.chave === "Leasing") ? cor("--destaque") : cor(paleta[(i % 5) + 1]));
+  if (porPagamento.length) {
+    const credito = lista.filter((d) => d.credito);
+    document.getElementById("r-pagamento").innerHTML =
+      `<b>${pct(soma(credito) / receita)}</b> da receita depende de crédito (financiamento e leasing, em vermelho no gráfico). ` +
+      `A forma mais usada é <b>${esc(porPagamento.slice().sort((a, b) => b.vendas - a.vendas)[0].chave)}</b>.`;
+  } else document.getElementById("r-pagamento").textContent = semDados;
+
+  // tabela
+  const linhas = lista.slice().sort((a, b) => b.preco - a.preco);
+  document.getElementById("t-corpo").innerHTML = linhas.length ? linhas.map((d) => `<tr>
+      <td>${d.id}</td><td>${esc(d.modelo)}</td><td>${d.ano_modelo}</td><td>${esc(d.cidade)} / ${esc(d.estado)}</td>
+      <td>${esc(d.pagamento)}</td><td><span class="situacao ${esc(d.situacao)}">${esc(d.status)}</span></td>
+      <td class="num">${usd.format(d.preco)}</td></tr>`).join("")
+    : `<tr><td colspan="7" class="vazio">${semDados}</td></tr>`;
+  document.getElementById("t-contagem").textContent = `${linhas.length} vendas, da mais cara para a mais barata`;
+  const semData = lista.filter((d) => !d.data).length;
+  document.getElementById("qualidade").textContent =
+    `Qualidade dos dados: ${semData} das ${lista.length} vendas deste recorte ${semData === 1 ? "tem" : "têm"} data inválida na origem (ex.: 30 de fevereiro) e ${semData === 1 ? "ficou" : "ficaram"} sem data. ` +
+    `Por isso nenhuma pergunta depende da data; os valores, modelos e locais dessas vendas estão corretos e entram nos totais.`;
+}
+
+preencherFiltros();
+graficos.linha = graficoBarras("g-linha", true, "linha");
+graficos.estado = graficoBarras("g-estado", false, "estado");
+graficos.pagamento = graficoRosca("g-pagamento", "pagamento");
+atualizar();
+</script>
+</body>
+</html>
